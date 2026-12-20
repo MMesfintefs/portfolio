@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hospital Infections and the Medicare Penalty | Michael Mesfin Tefera</title>
+  <link rel="stylesheet" href="/portfolio/styles.css?v=1303" />
+  <style>
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:6px 0 4px}
+    .stat{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+    .stat b{display:block;font-size:30px;line-height:1.1;color:var(--green);font-weight:700}
+    .stat span{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:var(--muted)}
+    .fig{margin:18px 0 0}
+    .fig img{width:100%;max-width:900px;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+    .fig figcaption{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.5}
+    .lead{font-size:18px;line-height:1.7;color:var(--ink);margin:0 0 6px}
+    .linkRow{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+    .meta{color:var(--muted);font-size:15px;margin:4px 0 0}
+  </style>
+</head>
+<body>
+  <main class="subpage">
+    <header class="subHeader">
+      <a class="backLink" href="/portfolio/projects.html">← Projects</a>
+      <h1 class="subTitle">Hospital Infections and the Medicare Payment Penalty</h1>
+    </header>
+
+    <section class="block">
+      <p class="lead">Do a hospital's 2022 infection ratios predict whether Medicare cuts its payments by 1% in fiscal year 2026? I combined four public CMS datasets and used regression and prediction models to find out.</p>
+      <p class="meta">MA 602 Quantitative Data Analysis for Health · Bentley University · Individual project · December 2026</p>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">Key results</h2>
+      <div class="stats">
+        <div class="stat"><b>1,510</b><span>hospitals in the final penalty model, 362 of them penalized</span></div>
+        <div class="stat"><b>0.624 → 0.750</b><span>average AUC on hospitals the model had not seen, after adding infection ratios</span></div>
+        <div class="stat"><b>1.82</b><span>odds ratio for C. difficile, the strongest predictor of the penalty</span></div>
+        <div class="stat"><b>~$160M</b><span>estimated yearly Medicare reduction across 687 penalized hospitals (Original Medicare only)</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">What I did</h2>
+      <article class="expCard">
+        <ul class="expBullets">
+          <li>Joined four CMS datasets by hospital ID: healthcare-associated infections (six infection types, 2022–2024), Medicare inpatient payments, Hospital General Information, and the FY2026 Hospital-Acquired Condition Reduction Program penalty file.</li>
+          <li>Reshaped and cleaned the data (one row per hospital per year), handled missing ratios without imputing, and documented how the sample narrowed from 5,501 hospitals to 1,510 and why.</li>
+          <li>Payment models: one regression per infection type and year, controlling for ownership, hospital size, rural or urban location, state and case mix, with standard errors clustered by state.</li>
+          <li>Penalty model: logistic regression using 2022 infection ratios, checked on hospitals the model had not seen with 200 repeated training and testing splits.</li>
+          <li>Translated the model into dollars: roughly $100,000 per penalized hospital per year, with the limits of that estimate stated plainly.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">What I found</h2>
+      <article class="expCard">
+        <ul class="expBullets">
+          <li>Infection ratios were only weakly linked to Medicare payment per stay: every estimated change was under 5% for a 1.0 higher ratio, and colon surgery was the only consistent link.</li>
+          <li>2022 infection ratios did predict the later FY2026 penalty. C. difficile was strongest (odds ratio 1.82); urinary-catheter and central-line infections also showed some of the strongest links, while MRSA showed no clear link.</li>
+          <li>For hospitals outside the training data, adding infection ratios raised average AUC from 0.624 to 0.750, so the ratios help rank which hospitals are at greater risk about two years ahead.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">Limits I state in the report</h2>
+      <article class="expCard">
+        <ul class="expBullets">
+          <li>The results show association, not cause. Reducing one infection does not by itself remove a penalty.</li>
+          <li>The final model covers only hospitals that reported all five infection measures (1,510 of 2,844), so it may not describe every hospital.</li>
+          <li>The dollar figure uses Original Medicare payments only and is a rough estimate, not the exact amount CMS withholds.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">Interactive demo</h2>
+      <figure class="fig">
+        <img src="/portfolio/assets/project-hai-medicare.jpg" alt="Risk calculator showing an estimated penalty chance and a Medicare dollar estimate" />
+        <figcaption>HAC Shield &amp; CareSafe Explorer: slide the 2022 infection ratios to see the model's estimated penalty chance and the 1% Medicare dollar estimate.</figcaption>
+      </figure>
+      <div class="linkRow"><a class="resumeBtn" href="/portfolio/ma602-demo/index.html">Open the demo</a></div>
+    </section>
+
+    <footer class="subFooter">
+      <div class="copyright">© <span id="year"></span> Michael Mesfin Tefera</div>
+    </footer>
+  </main>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

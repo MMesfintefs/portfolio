@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Easl: ASL Fingerspelling Recognition | Michael Mesfin Tefera</title>
+  <link rel="stylesheet" href="/portfolio/styles.css?v=1303" />
+  <style>
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:6px 0 4px}
+    .stat{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+    .stat b{display:block;font-size:30px;line-height:1.1;color:var(--green);font-weight:700}
+    .stat span{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:var(--muted)}
+    .fig{margin:18px 0 0}
+    .fig img{width:100%;max-width:640px;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+    .fig figcaption{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.5}
+    .lead{font-size:18px;line-height:1.7;color:var(--ink);margin:0 0 6px}
+    .linkRow{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+    .meta{color:var(--muted);font-size:15px;margin:4px 0 0}
+  </style>
+</head>
+<body>
+  <main class="subpage">
+    <header class="subHeader">
+      <a class="backLink" href="/portfolio/projects.html">← Projects</a>
+      <h1 class="subTitle">Easl: Recognizing Fingerspelled ASL Letters from a Webcam</h1>
+    </header>
+
+    <section class="block">
+      <p class="lead">A practice aid for hearing adults learning the American Sign Language alphabet. The learner makes a letter in front of a webcam and the app says which letter the hand shape resembles. It answers "not sure" instead of guessing when it is unsure.</p>
+      <p class="meta">MA 707 Introduction to Machine Learning · Bentley University · Team project with Mohamed Doumbia · Fall 2026</p>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">Key results</h2>
+      <div class="stats">
+        <div class="stat"><b>0.808</b><span>macro F1 on a signer the model never saw, against a pre-set goal of 0.85 (missed)</span></div>
+        <div class="stat"><b>90%</b><span>of shown answers were right for that signer; 80% of attempts got an answer</span></div>
+        <div class="stat"><b>0.98 → 0.90</b><span>score drop when splitting by person instead of randomly: random splits flatter the model</span></div>
+        <div class="stat"><b>75% → 99%</b><span>share of photos where a hand was found, after padding and upscaling the images</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">How it works</h2>
+      <article class="expCard">
+        <ul class="expBullets">
+          <li>Data: 65,774 photos of 24 static letters from 5 signers (ASL Finger Spelling Dataset A, Pugeault and Bowden, 2011). J and Z need movement and are not covered.</li>
+          <li>Pretrained MediaPipe finds 21 hand points; our own classifier turns the 63 coordinates into a letter. Points are shifted to the wrist and scaled by hand size, with no rotation because some letters differ only by direction.</li>
+          <li>Every split is by person: three signers to train, one to validate, one locked away as the final test. Models were compared with leave-one-person-out cross-validation and macro F1.</li>
+          <li>Compared a majority baseline (0.003), random forest (0.835), logistic regression (0.901) and a small neural network (0.904). We chose logistic regression: the 0.003 gap to the neural network is smaller than the gap between people, and it is simpler and faster.</li>
+          <li>Confidence threshold of 0.75: below it the app says "unsure". It is the lowest cutoff that keeps at least 95% of shown answers right on development signers.</li>
+          <li>Gradio app with four tabs: Practice, Quiz, Progress and Evaluation (for recording tests with new people).</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="block">
+      <h2 class="blockTitle">What went wrong, and what we reported</h2>
+      <article class="expCard">
+        <ul class="expBullets">
+          <li>The test signer scored 0.808, below our 0.85 goal, and we reported that plainly. The closed-fist letters M, N and S and the pair R and U were weakest (N reached only 0.43).</li>
+          <li>Four new people tested the app on a laptop webcam, 72 to 96 letter tries each. Macro F1 per person ranged from 0.70 to 0.87 (about 0.79 on average), and two of the four reached the goal.</li>
+          <li>Limits: the dataset comes from five people in one lab, the webcam evidence is small and uncontrolled, and the app only reports what a hand shape resembles; it cannot judge whether signing is correct.</li>
+        </ul>
+      </article>
+      <figure class="fig">
+        <img src="/portfolio/assets/project-easl-confusion.jpg" alt="Confusion matrix of the frozen recognizer on the untouched test signer" />
+        <figcaption>Where it fails: each row is a true letter, each column what the model said. N is often read as M, and R and U are mixed up.</figcaption>
+      </figure>
+      <figure class="fig">
+        <img src="/portfolio/assets/project-easl-rejection.jpg" alt="Trade-off between how many attempts get an answer and how many shown answers are right" />
+        <figcaption>The "unsure" threshold trades coverage for accuracy. Logistic regression and the small neural networks sit well above the random forest.</figcaption>
+      </figure>
+    </section>
+
+    <footer class="subFooter">
+      <div class="copyright">© <span id="year"></span> Michael Mesfin Tefera</div>
+    </footer>
+  </main>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
